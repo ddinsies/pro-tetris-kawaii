@@ -2,20 +2,31 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Тетрис</title>
 <style>
   * { box-sizing: border-box; }
 
   html, body {
     margin: 0;
+    padding: 0;
     height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    position: fixed;
+    width: 100%;
   }
 
   body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background-color: #140a1e;
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3Cg id='p'%3E%3Cellipse cx='0' cy='-13' rx='7' ry='12'/%3E%3Cellipse cx='0' cy='-13' rx='7' ry='12' transform='rotate(60)'/%3E%3Cellipse cx='0' cy='-13' rx='7' ry='12' transform='rotate(120)'/%3E%3Cellipse cx='0' cy='-13' rx='7' ry='12' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-13' rx='7' ry='12' transform='rotate(240)'/%3E%3Cellipse cx='0' cy='-13' rx='7' ry='12' transform='rotate(300)'/%3E%3C/g%3E%3C/defs%3E%3Cg opacity='0.55'%3E%3Cg transform='translate(65,75) scale(1.1)'%3E%3Cuse href='%23p' fill='%23f472b6'/%3E%3Ccircle r='5.5' fill='%23fde68a'/%3E%3C/g%3E%3Cg transform='translate(300,55) scale(0.8)'%3E%3Cuse href='%23p' fill='%23c084fc'/%3E%3Ccircle r='5.5' fill='%23fbcfe8'/%3E%3C/g%3E%3Cg transform='translate(180,185) scale(0.95)'%3E%3Cuse href='%23p' fill='%23f9a8d4'/%3E%3Ccircle r='5.5' fill='%23fde68a'/%3E%3C/g%3E%3Cg transform='translate(355,255) scale(0.7)'%3E%3Cuse href='%23p' fill='%23a78bfa'/%3E%3Ccircle r='5.5' fill='%23fbcfe8'/%3E%3C/g%3E%3Cg transform='translate(95,320) scale(0.9)'%3E%3Cuse href='%23p' fill='%23ec4899'/%3E%3Ccircle r='5.5' fill='%23fde68a'/%3E%3C/g%3E%3Cg transform='translate(255,375) scale(0.6)'%3E%3Cuse href='%23p' fill='%23d8b4fe'/%3E%3Ccircle r='5.5' fill='%23fbcfe8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
@@ -24,17 +35,111 @@
     background-repeat: repeat, no-repeat;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: #f1e4ff;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    overflow: hidden;
   }
 
-  .wrap {
+  .app {
     display: flex;
-    gap: 18px;
-    align-items: flex-start;
-    padding: 16px;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* ===== Верхняя панель ===== */
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    flex-shrink: 0;
+  }
+
+  .score-box {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    padding: 5px 10px;
+    background: rgba(38, 18, 52, .72);
+    border: 1px solid rgba(216, 180, 254, .22);
+    border-radius: 10px;
+    backdrop-filter: blur(4px);
+  }
+
+  .score-box b {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fdf4ff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score-box small {
+    font-size: 10px;
+    color: #c4a1e0;
+    white-space: nowrap;
+  }
+
+  .mini {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    background: rgba(38, 18, 52, .72);
+    border: 1px solid rgba(216, 180, 254, .22);
+    border-radius: 10px;
+    padding: 4px;
+    backdrop-filter: blur(4px);
+    flex-shrink: 0;
+  }
+
+  .mini small {
+    font-size: 8px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #a78bfa;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .mini canvas { display: block; }
+
+  .icon-btn {
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    font-size: 20px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5e8ff;
+    background: rgba(70, 35, 95, .9);
+    border: 1px solid rgba(216, 180, 254, .3);
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .05s, background .1s;
+  }
+
+  .icon-btn:active {
+    background: rgba(120, 60, 160, .95);
+    transform: scale(0.92);
+  }
+
+  /* ===== Игровое поле ===== */
+  .board-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    overflow: hidden;
   }
 
   #board {
@@ -48,131 +153,88 @@
     touch-action: none;
   }
 
-  .panel {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 132px;
-  }
-
-  .box {
-    background: rgba(38, 18, 52, .72);
-    border: 1px solid rgba(216, 180, 254, .22);
-    border-radius: 10px;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    backdrop-filter: blur(4px);
-  }
-
-  .box h3 {
-    margin: 0;
-    font-size: 11px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: #c4a1e0;
-    font-weight: 600;
-  }
-
-  .box canvas { display: block; }
-
-  .stats {
-    background: rgba(38, 18, 52, .72);
-    border: 1px solid rgba(216, 180, 254, .22);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 13px;
-    line-height: 1.8;
-    width: 100%;
-    backdrop-filter: blur(4px);
-  }
-
-  .stats div { display: flex; justify-content: space-between; }
-  .stats span { font-weight: 700; color: #fdf4ff; font-variant-numeric: tabular-nums; }
-
-  button {
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    color: #f5e8ff;
-    background: rgba(70, 35, 95, .9);
-    border: 1px solid rgba(216, 180, 254, .3);
-    border-radius: 8px;
-    padding: 9px 12px;
-    cursor: pointer;
-    width: 100%;
-    transition: background .15s;
-  }
-
-  button:hover { background: rgba(95, 50, 128, .95); }
-  button:active { transform: translateY(1px); }
-
-  .touch {
+  /* ===== Кнопки управления ===== */
+  .controls {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    width: 100%;
+    padding: 8px 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    flex-shrink: 0;
+    touch-action: none;
   }
 
-  .touch button {
-    padding: 14px 0;
-    font-size: 18px;
-    touch-action: manipulation;
+  .controls button {
+    min-height: 56px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #f5e8ff;
+    background: rgba(70, 35, 95, .9);
+    border: 1px solid rgba(216, 180, 254, .3);
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .1s, transform .05s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .touch { display: none; }
+  .controls button:active {
+    background: rgba(120, 60, 160, .95);
+    transform: scale(0.94);
   }
 
-  @media (max-width: 560px) {
-    .wrap { flex-direction: column; align-items: center; gap: 10px; padding: 8px; }
-    .panel { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
-    .panel .box { flex: 1 1 auto; }
-    .stats { flex: 1 1 100%; }
-    button#pauseBtn { flex: 1 1 auto; width: auto; }
-    .touch { flex: 1 1 100%; }
+  .controls.inactive button {
+    opacity: 0.4;
+    pointer-events: none;
   }
 
-  @media (max-height: 760px) {
-    #board { width: 240px; height: 480px; }
+  .controls button.disabled { opacity: 0.35; }
+
+  /* ===== Очень низкие экраны (ландшафт) ===== */
+  @media (max-height: 500px) {
+    .app { max-width: none; }
+    .hud { padding: 4px 8px; }
+    .controls button { min-height: 44px; font-size: 20px; }
   }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <canvas id="board"></canvas>
+<div class="app" id="app">
+  <header class="hud">
+    <div class="score-box">
+      <b id="score">0</b>
+      <small>Ур. <span id="level">1</span> · <span id="lines">0</span></small>
+    </div>
 
-  <aside class="panel">
-    <div class="box">
-      <h3>Следующие</h3>
+    <div class="mini">
+      <small>Далее</small>
       <canvas id="next"></canvas>
     </div>
 
-    <div class="box">
-      <h3>Хранилище</h3>
+    <div class="mini">
+      <small>Хран.</small>
       <canvas id="hold"></canvas>
     </div>
 
-    <div class="stats">
-      <div>Очки <span id="score">0</span></div>
-      <div>Линии <span id="lines">0</span></div>
-      <div>Уровень <span id="level">1</span></div>
-    </div>
+    <button id="pauseBtn" class="icon-btn" aria-label="Пауза">⏸</button>
+  </header>
 
-    <button id="pauseBtn">Пауза (P)</button>
+  <main class="board-wrap" id="boardWrap">
+    <canvas id="board"></canvas>
+  </main>
 
-    <div class="touch">
-      <button data-act="left">◀</button>
-      <button data-act="rotate">⟳</button>
-      <button data-act="right">▶</button>
-      <button data-act="down">▼</button>
-      <button data-act="drop">⤓</button>
-      <button data-act="hold">⇄</button>
-    </div>
-  </aside>
+  <footer class="controls" id="controls">
+    <button data-act="left" aria-label="Влево">◀</button>
+    <button data-act="rotate" aria-label="Поворот">⟳</button>
+    <button data-act="right" aria-label="Вправо">▶</button>
+    <button data-act="hold" aria-label="Хранилище">⇄</button>
+    <button data-act="down" aria-label="Вниз">▼</button>
+    <button data-act="drop" aria-label="Сброс">⤓</button>
+  </footer>
 </div>
 
 <script>
@@ -184,15 +246,15 @@
   const COLS = 10;
   const ROWS = 20;
   const BLOCK = 30;
+  const BOARD_W = COLS * BLOCK;
+  const BOARD_H = ROWS * BLOCK;
+
+  const MINI_SIZE = 48;
+  const MINI_CELL = 12;
 
   const COLORS = {
-    I: '#22d3ee',
-    J: '#3b82f6',
-    L: '#f59e0b',
-    O: '#eab308',
-    S: '#22c55e',
-    T: '#a855f7',
-    Z: '#ef4444'
+    I: '#22d3ee', J: '#3b82f6', L: '#f59e0b', O: '#eab308',
+    S: '#22c55e', T: '#a855f7', Z: '#ef4444'
   };
 
   const SHAPES = {
@@ -212,42 +274,36 @@
 
   const canvas = document.getElementById('board');
   const ctx = canvas.getContext('2d');
-  canvas.width = COLS * BLOCK;
-  canvas.height = ROWS * BLOCK;
-
   const nextCanvas = document.getElementById('next');
-  const nctx = nextCanvas.getContext('2d');
-  const NEXT_CELL = 15;
-  const NEXT_SLOTS = 3;
-  const SLOT_H = 4 * NEXT_CELL;
-  nextCanvas.width = 4 * NEXT_CELL + 20;
-  nextCanvas.height = NEXT_SLOTS * SLOT_H + 10;
-
   const holdCanvas = document.getElementById('hold');
-  const hctx = holdCanvas.getContext('2d');
-  const HOLD_CELL = 15;
-  holdCanvas.width = 4 * HOLD_CELL + 20;
-  holdCanvas.height = 4 * HOLD_CELL + 20;
 
   const scoreEl = document.getElementById('score');
   const linesEl = document.getElementById('lines');
   const levelEl = document.getElementById('level');
   const pauseBtn = document.getElementById('pauseBtn');
+  const controlsEl = document.getElementById('controls');
+  const boardWrap = document.getElementById('boardWrap');
 
   /* ======================= Состояние ======================= */
 
   let board;
   let piece;
-  let bag;
-  let nextQueue;
-  let holdType;
-  let canHold;
+  let bag = [];
+  let nextQueue = [];
+  let holdType = null;
+  let canHold = true;
 
   let score, lines, level, dropInterval, dropCounter;
   let paused, gameOver;
   let lastTime = 0;
 
   /* ======================= Утилиты ======================= */
+
+  function vibrate(ms = 8) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch (e) {}
+    }
+  }
 
   function emptyBoard() {
     return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
@@ -329,7 +385,7 @@
 
   function drawPieceInBox(c, type, cx, cy, cell) {
     const m = SHAPES[type];
-    let minX = 9, maxX = -1, minY = 9, maxY = -1;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
 
     for (let y = 0; y < m.length; y++) {
       for (let x = 0; x < m[y].length; x++) {
@@ -356,49 +412,46 @@
   }
 
   function drawOverlay(title, subtitle) {
-    ctx.fillStyle = 'rgba(18, 8, 26, 0.84)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(18, 8, 26, 0.86)';
+    ctx.fillRect(0, 0, BOARD_W, BOARD_H);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px system-ui, sans-serif';
-    ctx.fillText(title, canvas.width / 2, canvas.height / 2 - 16);
+    ctx.font = 'bold 26px system-ui, sans-serif';
+    ctx.fillText(title, BOARD_W / 2, BOARD_H / 2 - 18);
 
     if (subtitle) {
       ctx.fillStyle = '#d8b4fe';
-      ctx.font = '14px system-ui, sans-serif';
-      ctx.fillText(subtitle, canvas.width / 2, canvas.height / 2 + 22);
+      ctx.font = '13px system-ui, sans-serif';
+      ctx.fillText(subtitle, BOARD_W / 2, BOARD_H / 2 + 18);
     }
   }
 
   function drawBoard() {
     ctx.fillStyle = '#150d22';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, BOARD_W, BOARD_H);
 
-    // сетка
     ctx.strokeStyle = 'rgba(244, 114, 182, 0.07)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 1; x < COLS; x++) {
       ctx.moveTo(x * BLOCK + 0.5, 0);
-      ctx.lineTo(x * BLOCK + 0.5, canvas.height);
+      ctx.lineTo(x * BLOCK + 0.5, BOARD_H);
     }
     for (let y = 1; y < ROWS; y++) {
       ctx.moveTo(0, y * BLOCK + 0.5);
-      ctx.lineTo(canvas.width, y * BLOCK + 0.5);
+      ctx.lineTo(BOARD_W, y * BLOCK + 0.5);
     }
     ctx.stroke();
 
-    // зафиксированные блоки
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
         if (board[y][x]) drawBlock(ctx, x * BLOCK, y * BLOCK, board[y][x], BLOCK);
       }
     }
 
-    // текущая фигура + призрак
     if (piece && !gameOver) {
       let ghostY = piece.y;
       while (!collide(board, piece.matrix, piece.x, ghostY + 1)) ghostY++;
@@ -417,27 +470,27 @@
     }
 
     if (gameOver) {
-      drawOverlay('ИГРА ОКОНЧЕНА', 'Enter — новая игра');
+      drawOverlay('ИГРА ОКОНЧЕНА', 'Нажмите, чтобы начать заново');
     } else if (paused) {
-      drawOverlay('ПАУЗА', 'P — продолжить');
+      drawOverlay('ПАУЗА', 'Нажмите, чтобы продолжить');
     }
   }
 
   function drawNext() {
-    nctx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-    for (let i = 0; i < NEXT_SLOTS; i++) {
-      const type = nextQueue[i];
-      if (!type) continue;
-      drawPieceInBox(nctx, type, nextCanvas.width / 2, 5 + i * SLOT_H + SLOT_H / 2, NEXT_CELL);
+    const c = nextCanvas.getContext('2d');
+    c.clearRect(0, 0, MINI_SIZE, MINI_SIZE);
+    if (nextQueue[0]) {
+      drawPieceInBox(c, nextQueue[0], MINI_SIZE / 2, MINI_SIZE / 2, MINI_CELL);
     }
   }
 
   function drawHold() {
-    hctx.clearRect(0, 0, holdCanvas.width, holdCanvas.height);
+    const c = holdCanvas.getContext('2d');
+    c.clearRect(0, 0, MINI_SIZE, MINI_SIZE);
     if (holdType) {
-      hctx.globalAlpha = canHold ? 1 : 0.35;
-      drawPieceInBox(hctx, holdType, holdCanvas.width / 2, holdCanvas.height / 2, HOLD_CELL);
-      hctx.globalAlpha = 1;
+      c.globalAlpha = canHold ? 1 : 0.35;
+      drawPieceInBox(c, holdType, MINI_SIZE / 2, MINI_SIZE / 2, MINI_CELL);
+      c.globalAlpha = 1;
     }
   }
 
@@ -447,7 +500,18 @@
     levelEl.textContent = level;
   }
 
-  /* ======================= Логика игры ======================= */
+  function updateControls() {
+    const playing = !paused && !gameOver;
+    controlsEl.classList.toggle('inactive', !playing);
+    const holdBtn = controlsEl.querySelector('[data-act="hold"]');
+    if (holdBtn) holdBtn.classList.toggle('disabled', !canHold || !playing);
+
+    if (gameOver) pauseBtn.textContent = '↻';
+    else if (paused) pauseBtn.textContent = '▶';
+    else pauseBtn.textContent = '⏸';
+  }
+
+  /* ======================= Логика ======================= */
 
   function spawn() {
     const type = nextQueue.shift();
@@ -457,6 +521,7 @@
 
     if (collide(board, piece.matrix, piece.x, piece.y)) {
       gameOver = true;
+      updateControls();
     }
 
     drawNext();
@@ -465,7 +530,6 @@
 
   function clearLines() {
     let cleared = 0;
-
     for (let y = ROWS - 1; y >= 0; y--) {
       if (board[y].every(cell => cell)) {
         board.splice(y, 1);
@@ -474,7 +538,6 @@
         y++;
       }
     }
-
     return cleared;
   }
 
@@ -492,249 +555,9 @@
     if (cleared > 0) {
       score += LINE_SCORES[cleared] * level;
       lines += cleared;
+      vibrate(cleared >= 3 ? 25 : 15);
 
       const newLevel = Math.floor(lines / 10) + 1;
       if (newLevel !== level) {
         level = newLevel;
-        dropInterval = speedForLevel(level);
-      }
-      updateHUD();
-    }
-
-    canHold = true;
-    spawn();
-  }
-
-  function stepDown() {
-    if (collide(board, piece.matrix, piece.x, piece.y + 1)) {
-      lockPiece();
-    } else {
-      piece.y++;
-    }
-    dropCounter = 0;
-  }
-
-  function move(dir) {
-    if (!piece || gameOver || paused) return;
-    if (!collide(board, piece.matrix, piece.x + dir, piece.y)) {
-      piece.x += dir;
-    }
-  }
-
-  function softDrop() {
-    if (!piece || gameOver || paused) return;
-
-    if (collide(board, piece.matrix, piece.x, piece.y + 1)) {
-      lockPiece();
-    } else {
-      piece.y++;
-      score += 1;
-      updateHUD();
-    }
-    dropCounter = 0;
-  }
-
-  function hardDrop() {
-    if (!piece || gameOver || paused) return;
-
-    let dist = 0;
-    while (!collide(board, piece.matrix, piece.x, piece.y + 1)) {
-      piece.y++;
-      dist++;
-    }
-
-    score += dist * 2;
-    updateHUD();
-    lockPiece();
-  }
-
-  function rotateMatrix(m, dir) {
-    const n = m.length;
-    const res = Array.from({ length: n }, () => Array(n).fill(0));
-
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        res[y][x] = dir > 0 ? m[n - 1 - x][y] : m[x][n - 1 - y];
-      }
-    }
-
-    return res;
-  }
-
-  function rotate(dir) {
-    if (!piece || gameOver || paused) return;
-
-    const rotated = rotateMatrix(piece.matrix, dir);
-    const kicks = [0, -1, 1, -2, 2];
-
-    for (const k of kicks) {
-      if (!collide(board, rotated, piece.x + k, piece.y)) {
-        piece.matrix = rotated;
-        piece.x += k;
-        return;
-      }
-    }
-
-    for (const k of [0, -1, 1]) {
-      if (!collide(board, rotated, piece.x + k, piece.y - 1)) {
-        piece.matrix = rotated;
-        piece.x += k;
-        piece.y -= 1;
-        return;
-      }
-    }
-  }
-
-  function hold() {
-    if (!piece || !canHold || gameOver || paused) return;
-
-    const currentType = piece.type;
-
-    if (holdType) {
-      const swap = holdType;
-      holdType = currentType;
-      piece = createPiece(swap);
-      dropCounter = 0;
-      if (collide(board, piece.matrix, piece.x, piece.y)) gameOver = true;
-    } else {
-      holdType = currentType;
-      spawn();
-    }
-
-    canHold = false;
-    drawHold();
-  }
-
-  function togglePause() {
-    if (gameOver) return;
-    paused = !paused;
-    pauseBtn.textContent = paused ? 'Продолжить (P)' : 'Пауза (P)';
-  }
-
-  function reset() {
-    board = emptyBoard();
-    bag = [];
-    nextQueue = [];
-    for (let i = 0; i < NEXT_SLOTS; i++) nextQueue.push(nextFromBag());
-
-    holdType = null;
-    canHold = true;
-
-    score = 0;
-    lines = 0;
-    level = 1;
-    dropInterval = speedForLevel(1);
-    dropCounter = 0;
-
-    paused = false;
-    gameOver = false;
-    pauseBtn.textContent = 'Пауза (P)';
-
-    spawn();
-    updateHUD();
-  }
-
-  /* ======================= Главный цикл ======================= */
-
-  function loop(time = 0) {
-    const dt = time - lastTime;
-    lastTime = time;
-
-    if (!paused && !gameOver) {
-      dropCounter += dt;
-      if (dropCounter > dropInterval) {
-        stepDown();
-      }
-    }
-
-    drawBoard();
-    requestAnimationFrame(loop);
-  }
-
-  /* ======================= Управление ======================= */
-
-  document.addEventListener('keydown', (e) => {
-    const code = e.code;
-
-    if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(code)) {
-      e.preventDefault();
-    }
-
-    if (gameOver) {
-      if (code === 'Enter') reset();
-      return;
-    }
-
-    switch (code) {
-      case 'ArrowLeft':
-      case 'KeyA':
-        move(-1);
-        break;
-
-      case 'ArrowRight':
-      case 'KeyD':
-        move(1);
-        break;
-
-      case 'ArrowDown':
-      case 'KeyS':
-        softDrop();
-        break;
-
-      case 'ArrowUp':
-      case 'KeyW':
-      case 'KeyX':
-        if (!e.repeat) rotate(1);
-        break;
-
-      case 'KeyZ':
-      case 'KeyQ':
-        if (!e.repeat) rotate(-1);
-        break;
-
-      case 'Space':
-        if (!e.repeat) hardDrop();
-        break;
-
-      case 'KeyC':
-      case 'ShiftLeft':
-      case 'ShiftRight':
-        if (!e.repeat) hold();
-        break;
-
-      case 'KeyP':
-      case 'Escape':
-        if (!e.repeat) togglePause();
-        break;
-    }
-  });
-
-  pauseBtn.addEventListener('click', () => {
-    togglePause();
-    pauseBtn.blur();
-  });
-
-  document.querySelectorAll('.touch button').forEach(btn => {
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      const act = btn.dataset.act;
-
-      if (act === 'left') move(-1);
-      else if (act === 'right') move(1);
-      else if (act === 'down') softDrop();
-      else if (act === 'rotate') rotate(1);
-      else if (act === 'drop') hardDrop();
-      else if (act === 'hold') hold();
-
-      btn.blur();
-    });
-  });
-
-  /* ======================= Старт ======================= */
-
-  reset();
-  requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
+        drop
